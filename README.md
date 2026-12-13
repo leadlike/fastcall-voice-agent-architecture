@@ -55,7 +55,9 @@ a SIP trunk provider, an ElevenLabs account with a Conversational AI agent, a Ge
    - Import a phone number as a **SIP trunk**: inbound from `<YOUR_SERVER_IP>`, with digest credentials.
 3. **Audio**: generate the intros listed in `audio/README.md` with your cloned voice, then convert each one with
    `scripts/convert-audio.sh file.mp3 intro_pro` on the server.
-4. **Config**: `cp .env.example .env && chmod 600 .env`, then fill in the server, trunk, ElevenLabs and Gemini values.
+4. **Config**: `cp .env.example .env && chmod 600 .env`, then fill in the server, trunk, ElevenLabs and Gemini values,
+   and the `ALLOWED_DESTINATIONS` allow-list (E.164 numbers; empty = every call is refused). The file is read literally
+   (`scripts/load-env.sh`), never executed: one `KEY=VALUE` per line, comments on their own line.
 5. **Deploy**: `scripts/deploy.sh`. It renders the placeholders, installs the dialplan and pipeline, creates the SQLite
    database, registers prompt v1 and reloads Asterisk.
 6. **Test without the PSTN**: register a softphone on the server in a context that includes `fastcall-tests`. Then dial:
@@ -63,15 +65,18 @@ a SIP trunk provider, an ElevenLabs account with a Conversational AI agent, a Ge
    - 702 / 704 / 705: gender M / F / U.
    - 706 / 707 / 708 / 711: tone contexts.
    - 710: plays every recording.
-7. **Real call**: `sudo fastcall-call <CALLEE_E164> "Book a dentist appointment next week" casual yes no F appointment`.
+7. **Real call** (the number must be in `ALLOWED_DESTINATIONS`): `sudo fastcall-call <CALLEE_E164> "Book a dentist appointment next week" casual yes no F appointment`.
 8. **Review**: open `/opt/fastcall/data/fastcall.db` to see scores and issues. Then run
    `sudo -u asterisk /opt/fastcall/bin/improve-prompt.py` to get a proposal (diff in `data/proposals/`).
    `--deploy vN` puts it live.
 
+## Tests
+`bash tests/run.sh` (also run by CI): config loader, allow-list and call-file injection checks, no Asterisk needed.
+
 ## Security
 - Secrets stay in `.env` (git-ignored) and `/opt/fastcall/.env` (`root:asterisk 640`), never on a command line.
 - Recordings, transcripts and the database contain personal data: they stay on your server and are git-ignored.
-- Keep a destination allow-list and a per-call time cap. Respect local rules on automated and AI-voiced calls.
+- Destination allow-list enforced by `fastcall-call.sh` (deny by default); arguments are validated so a value cannot add or change a line of the generated `.call` file. A 15-minute cap applies per call. Respect local rules on automated and AI-voiced calls.
   The agent must not deny being an AI when sincerely asked.
 
 ## License

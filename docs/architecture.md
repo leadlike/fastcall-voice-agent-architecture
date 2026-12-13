@@ -146,7 +146,7 @@ gender, call_context)`. A D1 sync (`scripts/sync-d1.py`) is optional. Transcript
 database on your server unless you have a reason to copy it.
 
 ## 5. Safety rails in the reference build
-- Destination allow-list in `fastcall-call.sh` (country prefixes), hard 15-minute cap per call (`TIMEOUT(absolute)`).
+- Destination allow-list in `fastcall-call.sh` (`ALLOWED_DESTINATIONS`, exact E.164 numbers, deny by default; the country filter alone is not authorization), strict argument validation before the `.call` file is written, hard 15-minute cap per call (`TIMEOUT(absolute)`).
 - Unknown SIP traffic from the provider or the agent lands in contexts that hang up.
 - The agent never claims to be human when sincerely asked; service calls only (confirmations, requests), no sales.
 - Check the rules for automated and AI-voiced calls in your country before calling people.
