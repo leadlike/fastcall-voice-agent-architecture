@@ -5,7 +5,7 @@
 # 4) Gemini QA + transcript -> SQLite (post_call_qa.py)
 set -uo pipefail
 HOME_DIR=/opt/fastcall
-set -a; [ -f "$HOME_DIR/.env" ] && . "$HOME_DIR/.env"; set +a
+. "$HOME_DIR/bin/load-env.sh"; load_env "$HOME_DIR/.env"
 exec >>"$HOME_DIR/data/post-call.log" 2>&1
 
 REC="${1:?REC name required}"
